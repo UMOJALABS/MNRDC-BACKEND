@@ -46,8 +46,10 @@ class ObjetMusee(models.Model):
 class ImageObjet(models.Model):
     objet = models.ForeignKey(ObjetMusee, on_delete=models.CASCADE, related_name="images_carousel")
     image = models.ImageField(upload_to="musee/objets/carousel/")
+    ordre = models.PositiveIntegerField(default=0)
 
     class Meta:
+        ordering = ["ordre", "id"]
         verbose_name = "image du carousel"
         verbose_name_plural = "images du carousel"
 

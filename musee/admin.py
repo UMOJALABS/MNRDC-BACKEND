@@ -41,6 +41,22 @@ class ContenuObjetInline(StackedInline):
     fields = ("langue", "titre", "resume", "description")
 
 
+class ImageObjetInline(StackedInline):
+    model = ImageObjet
+    extra = 0
+    fields = ("apercu", "image", "ordre")
+    readonly_fields = ("apercu",)
+
+    @admin.display(description="Aperçu")
+    def apercu(self, obj):
+        if not obj or not obj.image:
+            return "Aucune image"
+        return format_html(
+            '<img src="{}" alt="Image du carrousel" style="max-width:220px;max-height:160px;object-fit:contain;border-radius:6px">',
+            obj.image.url,
+        )
+
+
 class MultipleFileInput(forms.ClearableFileInput):
     allow_multiple_selected = True
 
@@ -84,7 +100,7 @@ class ObjetMuseeAdmin(ModelAdmin):
     ordering = ("nom",)
     list_per_page = 25
     date_hierarchy = "cree_le"
-    inlines = (ContenuObjetInline,)
+    inlines = (ImageObjetInline, ContenuObjetInline)
     readonly_fields = ("cree_le", "modifie_le", "qr_valeur", "qr_date_generation", "qr_preview")
     fields = (
         "nom", "numero_inventaire", "date_acquisition",
@@ -151,8 +167,10 @@ class ObjetMuseeAdmin(ModelAdmin):
 
     def save_related(self, request, form, formsets, change):
         super().save_related(request, form, formsets, change)
+        prochain_ordre = (ImageObjet.objects.filter(objet=form.instance).order_by("-ordre").values_list("ordre", flat=True).first() or 0) + 1
         for image in form.cleaned_data.get("images_carousel", []):
-            ImageObjet.objects.create(objet=form.instance, image=image)
+            ImageObjet.objects.create(objet=form.instance, image=image, ordre=prochain_ordre)
+            prochain_ordre += 1
 
 
 @admin.register(ContenuObjet)
