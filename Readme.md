@@ -1,6 +1,6 @@
 # MNRDC — Backend
 
-Backend Django du Musée National de la République Démocratique du Congo. Le visiteur scanne le QR Code d'un objet ; le frontend récupère le contenu correspondant à la langue choisie. Le backend ne fournit ni média ni avatar.
+Backend Django du Musée National de la République Démocratique du Congo. Le visiteur scanne le QR Code d'un objet ; le frontend récupère le contenu correspondant à la langue choisie, avec les URL des images de l'objet.
 
 ## Modèle métier
 
@@ -11,6 +11,8 @@ La description est éditée dans l'administration avec TinyMCE, un éditeur WYSI
 ## API
 
 Voir [API.md](API.md) pour le détail des routes, paramètres, réponses et erreurs.
+
+Voir [deploiement.md](deploiement.md) pour le déploiement sur un VPS Linux avec Nginx, Gunicorn et SQLite.
 
 - `GET /api/objets/qr/{valeur}/?langue=fr` : retourne la fiche ; si la langue n'existe pas, le français est utilisé.
 - `GET /api/objets/qr/{valeur}/langues/` : retourne les langues disponibles pour cet objet.
@@ -30,9 +32,12 @@ Le logo affiché au centre des QR Codes est `musee/static/musee/images/mnrdc-log
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
+Copy-Item .env.example .env
 python manage.py migrate
 python manage.py createsuperuser
 python manage.py runserver
 ```
+
+Le fichier `.env` contient les réglages locaux et n'est pas versionné. Modifiez-le si nécessaire; `.env.example` sert de modèle pour le VPS.
 
 Administration : http://127.0.0.1:8000/admin/ . SQLite est utilisé en développement local.
